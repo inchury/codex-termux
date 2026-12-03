@@ -1,2 +1,2 @@
 release_suffix=1
-Request: retry upstream 0.172.0 Android release with MXC c662018 logging compatibility patch.
+Request: retry 0.173.0 with obsolete clipboard import guard removed; preserve upstream image persistence.
