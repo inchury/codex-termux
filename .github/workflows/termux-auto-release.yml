@@ -187,6 +187,34 @@ jobs:
                   p.write_text(s.replace(anchor, anchor.replace("&str", "&'static str"), 1))
           PY
 
+          # Backport substring byte ranges for Rust 1.95.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("codex-rs/tui/src/markdown_render/local_links.rs")
+          s = p.read_text()
+          if "text.substr_range(" in s:
+              replacements = {
+                  "std::range::Range<usize>": "std::ops::Range<usize>",
+                  "text.substr_range(token)": "substring_range(text, token)",
+                  "text.substr_range(candidate)": "substring_range(text, candidate)",
+              }
+              for old, new in replacements.items():
+                  if s.count(old) != 1:
+                      raise SystemExit(f"local links compatibility anchor mismatch: {old}")
+                  s = s.replace(old, new, 1)
+              helper = """fn substring_range(text: &str, part: &str) -> Option<std::ops::Range<usize>> {
+                  let start = (part.as_ptr() as usize).checked_sub(text.as_ptr() as usize)?;
+                  let end = start.checked_add(part.len())?;
+                  (end <= text.len()).then_some(start..end)
+              }
+
+          """
+              marker = "/// Recognize complete, path-shaped range tokens in prose."
+              if s.count(marker) != 1:
+                  raise SystemExit("local links helper anchor mismatch")
+              p.write_text(s.replace(marker, helper + marker, 1))
+          PY
+
           # Port the Android auth storage fix from main onto clean upstream.
           # Auto mode must persist auth.json rather than use an unsupported keyring.
           python3 - <<'PY'
