@@ -1,2 +1,2 @@
 release_suffix=1
-Request: retry 0.174.0-termux.1 with Rust 1.95 feedback ring buffer compatibility fix.
+Request: retry 0.174.0 with explicit incremental tools constant lifetime and feedback compatibility.
