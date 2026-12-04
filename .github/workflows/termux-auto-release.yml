@@ -156,6 +156,24 @@ jobs:
           fi
           git apply "${RUNNER_TEMP}/termux-runtime.patch"
 
+          # Rust 1.95 lacks VecDeque::retain_back (stabilized in 1.99).
+          # Preserve the newest bytes without changing the pinned Android toolchain.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("codex-rs/feedback/src/lib.rs")
+          s = p.read_text()
+          anchor = "        self.buf.retain_back(self.max - data.len());"
+          if anchor in s:
+              if s.count(anchor) != 1:
+                  raise SystemExit("feedback retain_back anchor mismatch")
+              replacement = """        let keep = self.max - data.len();
+                  let discard = self.buf.len().saturating_sub(keep);
+                  drop(self.buf.drain(..discard));"""
+              p.write_text(s.replace(anchor, replacement, 1))
+          elif ".retain_back(" in s:
+              raise SystemExit("feedback retain_back API changed; review compatibility")
+          PY
+
           # Port the Android auth storage fix from main onto clean upstream.
           # Auto mode must persist auth.json rather than use an unsupported keyring.
           python3 - <<'PY'
