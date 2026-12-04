@@ -1,2 +1,2 @@
 release_suffix=1
-Request: retry 0.173.0 with obsolete clipboard import guard removed; preserve upstream image persistence.
+Request: retry 0.174.0-termux.1 with Rust 1.95 feedback ring buffer compatibility fix.
