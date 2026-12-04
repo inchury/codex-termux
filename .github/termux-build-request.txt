@@ -1,2 +1,2 @@
 release_suffix=1
-Request: retry 0.174.0 with explicit incremental tools constant lifetime and feedback compatibility.
+Request: retry 0.174.0 with TUI substring range compatibility and previous fixes.
