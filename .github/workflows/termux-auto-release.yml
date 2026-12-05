@@ -213,6 +213,13 @@ jobs:
               if s.count(marker) != 1:
                   raise SystemExit("local links helper anchor mismatch")
               p.write_text(s.replace(marker, helper + marker, 1))
+              # Legacy Range is not Copy: construct fresh ranges at both indexing sites.
+              web = p.with_name("web_links.rs")
+              w = web.read_text()
+              old = "&text[range]"
+              if w.count(old) != 2:
+                  raise SystemExit("web links range indexing anchor mismatch")
+              web.write_text(w.replace(old, "&text[range.start..range.end]"))
           PY
 
           # Port the Android auth storage fix from main onto clean upstream.
