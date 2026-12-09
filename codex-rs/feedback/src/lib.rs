@@ -375,7 +375,9 @@ impl RingBuffer {
             return;
         }
 
-        self.buf.retain_back(self.max - data.len());
+        let keep = self.max - data.len();
+        let discard = self.buf.len().saturating_sub(keep);
+        drop(self.buf.drain(..discard));
         self.buf.extend(data.iter().copied());
     }
 

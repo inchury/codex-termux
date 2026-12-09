@@ -31,11 +31,11 @@ pub(super) fn style_bare_links(
     let mut previous_byte = 0;
     let mut previous_column = 0;
     for (range, file) in super::local_links::bare_file_ranges(text, prefix) {
-        if !is_hidden_destination(&text[range]) {
+        if !is_hidden_destination(&text[range.start..range.end]) {
             continue;
         }
         let start = previous_column + source_text_width(&text[previous_byte..range.start]);
-        let end = start + source_text_width(&text[range]);
+        let end = start + source_text_width(&text[range.start..range.end]);
         previous_byte = range.end;
         previous_column = end;
         let mut link = TerminalHyperlink::document(start..end, file);
