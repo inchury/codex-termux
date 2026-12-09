@@ -43,16 +43,15 @@ jobs:
   build-android-arm64:
     name: Build Android ARM64
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 240
     permissions:
       contents: write
     env:
       ANDROID_NDK_VERSION: "28.2.13676358"
-      # Keep the release tarball under the
-      # registry's unpacked-size limit (~512 MiB). Default release profile
-      # produced ~520 MiB and was rejected with HTTP 413 Payload Too Large.
+      # Limit peak memory on hosted runners; publishing is GitHub-only.
+      CARGO_BUILD_JOBS: "2"
       CARGO_PROFILE_RELEASE_OPT_LEVEL: "3"
-      CARGO_PROFILE_RELEASE_LTO: "thin"
+      CARGO_PROFILE_RELEASE_LTO: "false"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "4"
       CARGO_PROFILE_RELEASE_PANIC: "abort"
       CARGO_PROFILE_RELEASE_STRIP: "symbols"
@@ -179,7 +178,19 @@ jobs:
           # the unreachable desktop-only logging calls, not the sandbox policy.
           rustup run 1.95.0 cargo fetch --target aarch64-linux-android
           python3 ../scripts/patch_mxc_sdk_android.py
-          rustup run 1.95.0 cargo build --target aarch64-linux-android --release -p codex-cli -p codex-code-mode-host
+          # Keep periodic resource snapshots in the Actions log.
+          (
+            while true; do
+              date -u
+              free -h
+              df -h .
+              ps -eo pid,comm,rss --sort=-rss | head -n 8 || true
+              sleep 60
+            done
+          ) &
+          monitor_pid=$!
+          trap 'kill "$monitor_pid" 2>/dev/null || true' EXIT
+          rustup run 1.95.0 cargo build --jobs 2 --target aarch64-linux-android --release -p codex-cli -p codex-code-mode-host
           host_path="target/aarch64-linux-android/release/codex-code-mode-host"
           if [ ! -f "${host_path}" ]; then echo "code-mode host ${host_path} not found" >&2; exit 1; fi
 
