@@ -1,2 +1,2 @@
 release_suffix=1
-Request: retry 0.174.0 with legacy Range ownership fix at both markdown indexing sites.
+Request: retry 0.175.0 with two cargo jobs, disabled LTO and resource diagnostics.
