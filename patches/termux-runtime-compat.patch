@@ -632,7 +632,7 @@ diff --git a/codex-rs/rollout/src/writer_lock.rs b/codex-rs/rollout/src/writer_l
 diff --git a/codex-rs/utils/pty/src/pty.rs b/codex-rs/utils/pty/src/pty.rs
 --- a/codex-rs/utils/pty/src/pty.rs
 +++ b/codex-rs/utils/pty/src/pty.rs
-@@ -21,6 +21,61 @@ use std::sync::atomic::AtomicBool;
+@@ -24,6 +24,61 @@
  #[cfg(not(unix))]
  use std::time::Duration;
  
@@ -693,4 +693,4 @@ diff --git a/codex-rs/utils/pty/src/pty.rs b/codex-rs/utils/pty/src/pty.rs
 +
  use anyhow::Result;
  use portable_pty::CommandBuilder;
- #[cfg(not(windows))]
+ #[cfg(not(any(unix, windows)))]
