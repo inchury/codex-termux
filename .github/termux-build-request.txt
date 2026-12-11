@@ -1,2 +1,2 @@
 release_suffix=1
-Request: retry 0.175.0 with two cargo jobs, disabled LTO and resource diagnostics.
+Request: retry 0.177.1 after rebasing Android openpty patch context.
