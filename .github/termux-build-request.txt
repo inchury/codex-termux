@@ -1,2 +1,2 @@
 release_suffix=1
-Request: retry 0.177.1 after rebasing Android openpty patch context.
+Request: retry 0.177.1 after isolating Ubuntu apt sources from Microsoft mirror HTTP 403.
