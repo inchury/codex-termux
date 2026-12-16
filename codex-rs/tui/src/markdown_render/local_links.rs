@@ -142,12 +142,18 @@ pub(crate) fn sidebar_file_link(destination: &str) -> Option<FileLink> {
     .then_some(FileLink { path, location })
 }
 
+fn substring_range(text: &str, part: &str) -> Option<std::ops::Range<usize>> {
+        let start = (part.as_ptr() as usize).checked_sub(text.as_ptr() as usize)?;
+        let end = start.checked_add(part.len())?;
+        (end <= text.len()).then_some(start..end)
+    }
+
 /// Recognize complete, path-shaped range tokens in prose. Explicit Markdown links also
 /// support spaces and extensionless filenames. Never infer a file from a bare number or URL.
 pub(super) fn bare_file_ranges<'a>(
     text: &'a str,
     prefix: &str,
-) -> impl Iterator<Item = (std::range::Range<usize>, FileLink)> + 'a {
+) -> impl Iterator<Item = (std::ops::Range<usize>, FileLink)> + 'a {
     // A formatting boundary may split a path or URL (e.g. src/__tests__/file.ts).
     // Only start a link on a complete token, including one enclosed in emphasis.
     let prefix = prefix.strip_suffix('\\').unwrap_or(prefix);
@@ -159,7 +165,7 @@ pub(super) fn bare_file_ranges<'a>(
             ch.is_whitespace() || matches!(ch, '(' | '[' | '<' | '|' | '>' | '"' | '\'')
         });
     text.split_whitespace().filter_map(move |token| {
-        if !at_boundary && text.substr_range(token)?.start == 0 {
+        if !at_boundary && substring_range(text, token)?.start == 0 {
             return None;
         }
         let token =
@@ -196,7 +202,7 @@ pub(super) fn bare_file_ranges<'a>(
         {
             return None;
         }
-        Some((text.substr_range(candidate)?, link))
+        Some((substring_range(text, candidate)?, link))
     })
 }
 
