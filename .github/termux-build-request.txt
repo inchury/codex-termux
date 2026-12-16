@@ -1,2 +1,2 @@
 release_suffix=1
-Request: retry 0.178.0 with rebased Android browser login patch.
+Request: retry 0.178.0 with committed auth storage and optional lock return fixes.
