@@ -236,7 +236,10 @@ jobs:
           replacement = (
               "    #[cfg(target_os = \"android\")]\n"
               "    if matches!(mode, AuthCredentialsStoreMode::Auto) {\n"
-              "        return Arc::new(FileAuthStorage::new(codex_home));\n"
+              "        return create_auth_storage_with_store(\n"
+              "            codex_home, AuthCredentialsStoreMode::File,\n"
+              "            Arc::new(DefaultKeyringStore), keyring_backend_kind,\n"
+              "        );\n"
               "    }\n\n"
           ) + anchor
           if s.count(anchor) != 1:
@@ -283,7 +286,7 @@ jobs:
                         || error.raw_os_error() == Some(95) =>
                 {
                     // Retain the opened sidecar; Android does not support its lock.
-                    return Ok(file);
+                    return Ok(Some(file));
                 }
                 Err(error) => return Err(error.into()),"""
           if s.count(anchor) != 1:
