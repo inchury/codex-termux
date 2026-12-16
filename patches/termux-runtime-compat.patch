@@ -137,8 +137,8 @@ diff --git a/codex-rs/execpolicy/src/amend.rs b/codex-rs/execpolicy/src/amend.rs
 diff --git a/codex-rs/login/src/server.rs b/codex-rs/login/src/server.rs
 --- a/codex-rs/login/src/server.rs
 +++ b/codex-rs/login/src/server.rs
-@@ -202,7 +202,16 @@ pub fn run_login_server(opts: ServerOptions) -> io::Result<LoginServer> {
-     )?;
+@@ -250,7 +250,16 @@
+     }
  
      if opts.open_browser {
 -        let _ = webbrowser::open(&auth_url);
@@ -154,7 +154,7 @@ diff --git a/codex-rs/login/src/server.rs b/codex-rs/login/src/server.rs
 +        }
      }
  
-     // Map blocking reads from server.recv() to an async channel.
+     let (shutdown_reason, mut shutdown_requested) =
 diff --git a/codex-rs/message-history/src/batch.rs b/codex-rs/message-history/src/batch.rs
 --- a/codex-rs/message-history/src/batch.rs
 +++ b/codex-rs/message-history/src/batch.rs
